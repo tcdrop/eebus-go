@@ -48,7 +48,7 @@ func (s *MaMDTSuite) Test_Temperature() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeMeasurementListData, measData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	// announced in degC, requested in degC (conversion math covered by Test_convertTemperature)
+	// announced in degC, requested in degC (conversion math covered by internal.Test_ConvertTemperature)
 	data, err = s.sut.Temperature(s.monitoredEntity, model.UnitOfMeasurementTypedegC)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), 50.0, data)
@@ -95,30 +95,4 @@ func (s *MaMDTSuite) Test_Temperature() {
 	data, err = s.sut.Temperature(s.monitoredEntity, model.UnitOfMeasurementTypedegC)
 	assert.NotNil(s.T(), err)
 	assert.Equal(s.T(), 0.0, data)
-}
-
-func (s *MaMDTSuite) Test_convertTemperature() {
-	tc := []struct {
-		from, to model.UnitOfMeasurementType
-		in, out  float64
-		err      error
-	}{
-		{model.UnitOfMeasurementTypedegC, model.UnitOfMeasurementTypedegC, 50, 50, nil},
-		{model.UnitOfMeasurementTypedegC, model.UnitOfMeasurementTypedegF, 50, 122, nil},
-		{model.UnitOfMeasurementTypedegC, model.UnitOfMeasurementTypeK, 0, 273.15, nil},
-		{model.UnitOfMeasurementTypedegF, model.UnitOfMeasurementTypedegC, 122, 50, nil},
-		{model.UnitOfMeasurementTypeK, model.UnitOfMeasurementTypedegC, 273.15, 0, nil},
-		{model.UnitOfMeasurementTypeW, model.UnitOfMeasurementTypedegC, 1, 0, api.ErrDataInvalid},
-		{model.UnitOfMeasurementTypedegC, model.UnitOfMeasurementTypeW, 1, 0, api.ErrNotSupported},
-	}
-
-	for _, tc := range tc {
-		out, err := convertTemperature(tc.in, tc.from, tc.to)
-		if tc.err != nil {
-			assert.ErrorIs(s.T(), err, tc.err)
-			continue
-		}
-		assert.Nil(s.T(), err)
-		assert.InDelta(s.T(), tc.out, out, 1e-9)
-	}
 }
